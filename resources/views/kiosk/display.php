@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0F1D3A">
   <title><?= $e($title ?? 'Monitor QR Absensi') ?></title>
   <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
-  <link rel="stylesheet" href="/assets/css/app.css">
+  <link rel="stylesheet" href="/assets/css/app.css?v=20261130">
 </head>
 <body class="kiosk-body">
   <div id="kioskApp" data-kiosk-key="<?= $e($kioskKey ?? '') ?>" class="kiosk-app-wrap">
@@ -111,6 +111,6 @@
     </div>
   </div>
 
-  <script src="/assets/js/kiosk.js" defer></script>
+  <script src="/assets/js/kiosk.js?v=20261130" defer></script>
 </body>
 </html>

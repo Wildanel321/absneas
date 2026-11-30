@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>BAB III. IMPLEMENTASI - Smart Attendance</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 18mm 20mm 18mm 20mm;
+    }
+
+    body {
+      font-family: 'Times New Roman', Georgia, Times, serif;
+      font-size: 10.8pt;
+      line-height: 1.48;
+      color: #111111;
+      background-color: #ffffff;
+      margin: 0;
+      padding: 0;
+    }
+
+    h1 {
+      font-size: 13.5pt;
+      font-weight: bold;
+      text-align: center;
+      text-transform: uppercase;
+      margin: 0 0 14pt 0;
+      letter-spacing: 0.4px;
+    }
+
+    h2 {
+      font-size: 11.8pt;
+      font-weight: bold;
+      margin: 13pt 0 5pt 0;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    h3 {
+      font-size: 10.8pt;
+      font-weight: bold;
+      margin: 8pt 0 3pt 0;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 6pt 0;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin: 0 0 7pt 0;
+      padding-left: 18pt;
+    }
+
+    li {
+      margin-bottom: 4pt;
+      text-align: justify;
+    }
+
+    ol > li {
+      break-inside: avoid;
+      page-break-inside: avoid;
+      margin-bottom: 6pt;
+    }
+
+    ol > li > strong:first-child {
+      display: block;
+      margin-bottom: 2pt;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    code {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 9.8pt;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>BAB III. IMPLEMENTASI</h1>
+
+  <h2>3.1 Lingkungan Implementasi</h2>
+  <p>
+    Implementasi sistem Smart Attendance dirancang agar dapat berjalan optimal dengan konsumsi memori rendah pada server lokal berdaya hemat, namun tetap mudah diakses oleh karyawan maupun administrator melalui jaringan internet secara aman. Lingkungan implementasi sistem ini terdiri atas empat komponen utama, yaitu perangkat keras, sistem operasi, aplikasi atau perangkat lunak, serta platform dan layanan pendukung.
+  </p>
+
+  <h3>1. Perangkat Keras (Hardware)</h3>
+  <ul>
+    <li><strong>Server Utama (Single-Board Computer):</strong> Raspberry Pi 3 Model B dengan prosesor Quad-Core ARM Cortex-A53 64-bit berkecepatan 1,2 GHz, kapasitas RAM 1 GB LPDDR2, media penyimpanan kartu MicroSD minimal 16 GB Class 10/A1, serta adaptor daya stabil 5V 2,5A.</li>
+    <li><strong>Media Penyimpanan Cadangan (Backup):</strong> USB Flashdisk eksternal dengan format partisi <code>ext4</code> atau <code>exfat</code> yang dipasang secara permanen pada port USB Raspberry Pi untuk menyimpan salinan basis data harian.</li>
+    <li><strong>Perangkat Tampilan Kiosk (Monitor Kantor):</strong> Layar monitor atau TV kantor yang terhubung ke komputer mini atau perangkat browser untuk menampilkan QR Code absensi dinamis secara layar penuh (fullscreen).</li>
+    <li><strong>Perangkat Klien (Pengguna):</strong> Smartphone Android atau iOS maupun komputer/laptop yang dilengkapi modul kamera aktif, sensor lokasi GPS, serta browser web modern untuk mengakses aplikasi absensi karyawan dan dashboard administrator.</li>
+  </ul>
+
+  <h3>2. Sistem Operasi (Operating System)</h3>
+  <ul>
+    <li><strong>Sistem Operasi Server:</strong> Raspberry Pi OS Lite 64-bit (berbasis Debian Bookworm atau Bullseye arsitektur ARM64) tanpa antarmuka grafis desktop. Pemilihan edisi Lite bertujuan agar seluruh kapasitas RAM dapat difokuskan untuk menjalankan layanan web server dan basis data.</li>
+    <li><strong>Sistem Operasi Klien:</strong> Android, iOS, Windows, maupun Linux melalui peramban web modern yang mendukung fitur Progressive Web App (PWA).</li>
+  </ul>
+
+  <h3>3. Aplikasi, Bahasa Pemrograman, dan Basis Data</h3>
+  <ul>
+    <li><strong>Backend Pemrograman:</strong> PHP Native versi 8.2 ke atas (kompatibel minimal PHP 8.1) tanpa penggunaan framework berukuran besar seperti Laravel, guna menekan penggunaan memori dan menghilangkan jeda cold-start. Ekstensi PHP yang diaktifkan meliputi <code>pdo</code>, <code>pdo_sqlite</code>, <code>sqlite3</code>, <code>openssl</code>, <code>json</code>, <code>mbstring</code>, <code>gd</code>, dan <code>xml</code>.</li>
+    <li><strong>Web Server dan Process Manager:</strong> Nginx sebagai web server utama yang melayani konten statis dan meneruskan permintaan dinamis ke PHP-FPM melalui Unix socket. Konfigurasi PHP-FPM diatur menggunakan mode <code>pm = ondemand</code> dengan batas <code>pm.max_children = 5</code>, <code>memory_limit = 64M</code>, serta mengaktifkan OPcache sebesar 32 MB agar tetap stabil pada RAM 1 GB.</li>
+    <li><strong>Sistem Basis Data:</strong> SQLite 3 yang dijalankan dengan mode jurnal <code>WAL (Write-Ahead Logging)</code> dan aktivasi pengawasan relasi <code>PRAGMA foreign_keys = ON</code> untuk menjamin integritas data sekaligus mendukung pembacaan dan penulisan konkuren tanpa proses server basis data terpisah.</li>
+    <li><strong>Frontend Antarmuka Pengguna:</strong> HTML5, CSS3 native dengan desain responsif mobile-first serta dukungan mode gelap (dark mode), dan Vanilla JavaScript (ES6+). Pustaka tambahan yang disematkan secara lokal hanya berupa <code>jsQR</code> sebagai cadangan pembacaan QR Code apabila browser tidak mendukung <code>BarcodeDetector</code> API, serta <code>Leaflet.js</code> bersama peta OpenStreetMap untuk visualisasi titik koordinat kantor dan radius geofencing secara gratis tanpa API key berbayar.</li>
+  </ul>
+
+  <h3>4. Platform dan Layanan (Services)</h3>
+  <ul>
+    <li><strong>Cloudflare Tunnel (<code>cloudflared</code> ARM64):</strong> Layanan terowongan terenkripsi untuk mempublikasikan aplikasi lokal pada port 8080 ke domain HTTPS publik secara gratis tanpa memerlukan IP publik statis maupun membuka port router (port forwarding). Dukungan HTTPS wajib tersedia karena browser modern mensyaratkan konteks aman untuk mengakses kamera (<code>getUserMedia</code>) dan lokasi GPS (<code>Geolocation API</code>).</li>
+    <li><strong>Layanan Penjadwalan Systemd (<code>systemd timer</code>):</strong> Layanan bawaan Linux melalui unit <code>smart-attendance-backup.timer</code> untuk menjalankan pencadangan basis data otomatis setiap hari pada pukul 02:15 ke penyimpanan lokal dan USB flashdisk.</li>
+    <li><strong>Git dan GitHub:</strong> Platform manajemen kode sumber untuk versi kontrol dan distribusi pembaruan aplikasi ke perangkat Raspberry Pi.</li>
+  </ul>
+
+  <h2>3.2 Tahapan Implementasi</h2>
+  <p>
+    Proses pembuatan hingga penerapan sistem Smart Attendance dilakukan secara bertahap agar setiap komponen inti dapat diuji dengan terstruktur sebelum dijalankan pada lingkungan produksi di Raspberry Pi. Tahapan implementasi meliputi langkah-langkah berikut:
+  </p>
+
+  <ol>
+    <li>
+      <strong>Perancangan Struktur Proyek dan Skema Basis Data</strong>
+      <p>
+        Tahap pertama adalah membangun kerangka aplikasi PHP Native dengan pola arsitektur modular yang terpisah antara lapisan inti (<code>app/Core/</code>), pengendali permintaan (<code>app/Controllers/</code>), model basis data (<code>app/Models/</code>), layanan logika bisnis (<code>app/Services/</code>), middleware keamanan (<code>app/Middleware/</code>), dan tampilan antarmuka (<code>resources/views/</code>). Selanjutnya dibuat skema basis data SQLite melalui berkas migrasi <code>001_initial_schema.sql</code> dan <code>002_schedule_and_selfie.sql</code> yang mencakup tabel <code>departments</code>, <code>users</code>, <code>settings</code>, <code>holidays</code>, <code>qr_tokens</code>, <code>qr_token_usages</code>, <code>attendances</code> (termasuk kolom foto verifikasi <code>checkin_photo</code>), <code>leave_requests</code>, <code>login_attempts</code>, dan <code>audit_logs</code>.
+      </p>
+    </li>
+    <li>
+      <strong>Implementasi Autentikasi, Keamanan, dan Manajemen Karyawan</strong>
+      <p>
+        Pada tahap ini dibangun sistem login menggunakan algoritma hashing <code>password_hash()</code> serta proteksi sesi dengan atribut cookie <code>HttpOnly</code> dan <code>SameSite=Lax</code>. Seluruh interaksi basis data menggunakan PDO prepared statements (<code>ATTR_EMULATE_PREPARES = false</code>) guna mencegah SQL Injection, sementara setiap formulir perubahan data dilindungi oleh token CSRF. Untuk mencegah serangan brute-force, diterapkan pembatasan percobaan login (rate limiting) yang terekam pada tabel <code>login_attempts</code>. Selain itu, dibuat modul manajemen karyawan untuk administrator yang mendukung pembuatan kode karyawan otomatis (seperti <code>EMP-001</code>), pengaturan departemen, aktivasi atau penonaktifan akun, reset kata sandi, serta pencatatan aktivitas admin pada log audit.
+      </p>
+    </li>
+    <li>
+      <strong>Implementasi Sistem QR Code Dinamis dan Monitor Kiosk</strong>
+      <p>
+        Sistem dikembangkan dengan generator QR Code mandiri berbasis vektor SVG (<code>QrSvgGenerator</code>) agar tidak bergantung pada layanan API eksternal. Layanan <code>QrTokenService</code> menghasilkan token acak yang ditandatangani secara kriptografi menggunakan algoritma <code>HMAC-SHA256</code> dengan masa aktif singkat (standar rotasi setiap 30 detik dan waktu kedaluwarsa 45 detik). Sistem juga mengotomatiskan perpindahan mode QR antara sesi <code>checkin</code> dan <code>checkout</code> sesuai jadwal hari kerja (Senin hingga Jumat dengan jadwal reguler, serta jadwal khusus hari Sabtu), mencabut token sesi sebelumnya saat berganti mode, dan menampilkan notifikasi pop-up visual beserta audio chime pada layar kiosk saat absensi berhasil dicatat.
+      </p>
+    </li>
+    <li>
+      <strong>Implementasi Validasi GPS Geofencing dan Foto Selfie</strong>
+      <p>
+        Lapisan keamanan lokasi diimplementasikan melalui <code>GeoService</code> di sisi server dengan rumus Haversine (radius bumi 6.371.000 meter) untuk menghitung jarak antara titik koordinat pengguna dan lokasi kantor. Server menolak absensi apabila jarak melebihi radius geofencing yang ditentukan (default 100 meter) atau apabila tingkat akurasi GPS perangkat terlalu rendah (melebihi batas maksimal default 150 meter). Setelah pemindaian QR berhasil, sistem kamera mengarahkan karyawan mengambil foto selfie verifikasi sebelum seluruh payload dikirim dan diproses secara atomik oleh <code>AttendanceService</code> untuk mencegah replay token maupun absensi ganda.
+      </p>
+    </li>
+    <li>
+      <strong>Implementasi PWA Karyawan dan Dashboard Administrator</strong>
+      <p>
+        Antarmuka karyawan dirancang berorientasi mobile-first dan dilengkapi <code>manifest.json</code> serta Service Worker (<code>sw.js</code>) agar dapat di-install ke layar utama perangkat layaknya aplikasi native. Service Worker dibatasi hanya men-cache aset statis (CSS, JavaScript, dan ikon) tanpa menyimpan token QR maupun mengizinkan absensi dalam kondisi offline. Pada sisi administrator, dibangun dashboard statistik real-time, empat grafik SVG interaktif, peringkat kedisiplinan karyawan, peta Leaflet untuk pengaturan koordinat dan radius geofence, modul persetujuan izin dan sakit, halaman laporan siap cetak beserta ekspor CSV, serta fitur manajemen backup dan restore.
+      </p>
+    </li>
+    <li>
+      <strong>Pengujian Sistem dan Deployment ke Raspberry Pi 3</strong>
+      <p>
+        Sebelum diterapkan ke lingkungan produksi, seluruh alur logika diuji menggunakan skrip pengujian otomatis <code>php tests/run.php</code> dan verifikasi dekode QR melalui <code>node tests/qr-verify.mjs</code>. Setelah seluruh pengujian lulus, aplikasi diterapkan ke Raspberry Pi 3 menggunakan skrip instalasi otomatis <code>scripts/install-rpi.sh</code> yang memasang paket Nginx, PHP-FPM, dan SQLite3, menyalin berkas aplikasi ke <code>/var/www/smart-attendance</code> dengan hak akses ketat (<code>www-data</code> dan izin berkas <code>.env</code> bernilai <code>600</code>), menghasilkan kunci kriptografi <code>APP_KEY</code> dan <code>KIOSK_KEY</code>, menjalankan migrasi basis data, memasang timer backup harian ke direktori mount USB <code>/mnt/usb-backup</code>, serta mengaktifkan Cloudflare Tunnel agar layanan dapat diakses melalui HTTPS.
+      </p>
+    </li>
+  </ol>
+
+  <h2>3.4 Cara Penggunaan</h2>
+  <p>
+    Penggunaan sistem Smart Attendance melibatkan peran administrator sebagai pengelola aturan dan monitor kantor, serta peran karyawan sebagai pengguna aplikasi absensi harian hingga menghasilkan keluaran data kehadiran dan laporan resmi. Alur penggunaannya dari awal hingga akhir adalah sebagai berikut:
+  </p>
+
+  <ol>
+    <li>
+      <strong>Konfigurasi Awal oleh Administrator</strong>
+      <p>
+        Administrator membuka alamat web aplikasi melalui browser dan masuk pada halaman login menggunakan akun administrator awal (<code>admin</code> dengan kata sandi bawaan <code>ChangeMe123!</code>), lalu segera mengganti kata sandi melalui halaman profil atau pengaturan akun. Selanjutnya, administrator membuka menu <strong>Aturan &amp; GPS</strong> untuk menentukan lokasi kantor dengan menggeser penanda pada peta Leaflet, mengatur batas radius geofencing (misalnya 100 meter) dan batas toleransi akurasi GPS, menentukan jam masuk, toleransi keterlambatan, jam pulang hari biasa dan hari Sabtu, hari kerja aktif, daftar hari libur, serta interval rotasi QR Code. Setelah aturan tersimpan, administrator membuka menu <strong>Karyawan</strong> untuk mengelola daftar departemen dan mendaftarkan akun seluruh karyawan beserta username dan kata sandi awal masing-masing.
+      </p>
+    </li>
+    <li>
+      <strong>Pengoperasian Monitor QR (Kiosk Mode) di Lokasi Kerja</strong>
+      <p>
+        Untuk menampilkan kode QR di area kantor, administrator menyalin tautan khusus <strong>URL Kiosk</strong> (<code>/kiosk?key=...</code>) dari halaman <strong>Aturan &amp; GPS</strong> atau mengklik menu <strong>Monitor QR</strong> pada sidebar admin. URL tersebut dibuka pada komputer atau Smart TV kantor menggunakan browser dalam mode layar penuh (fullscreen). Layar monitor secara otomatis menampilkan QR Code yang terus diperbarui setiap interval tertentu serta berpindah otomatis dari mode <strong>Check-in</strong> menjadi mode <strong>Check-out</strong> menjelang jam pulang sesuai jadwal yang ditetapkan.
+      </p>
+    </li>
+    <li>
+      <strong>Proses Absensi Masuk dan Pulang oleh Karyawan</strong>
+      <p>
+        Karyawan membuka aplikasi Smart Attendance melalui browser ponsel atau membuka ikon PWA yang telah dipasang pada layar utama Android maupun desktop, lalu login menggunakan username dan kata sandi masing-masing. Untuk melakukan check-in saat datang atau check-out saat pulang, karyawan mengetuk menu <strong>Scan QR</strong> pada bilah navigasi bawah dan menyetujui izin akses <strong>Lokasi (GPS)</strong> serta <strong>Kamera</strong> ketika diminta oleh browser. Setelah indikator status lokasi menampilkan jarak berada di dalam radius kantor, karyawan menekan tombol <strong>Mulai Kamera</strong> dan mengarahkan kamera ke QR Code pada monitor kantor. Begitu QR Code terbaca, tampilan akan beralih ke bingkai foto selfie sehingga karyawan cukup memposisikan wajah dan menekan tombol <strong>Ambil Foto Selfie &amp; Kirim Absensi</strong>. Server kemudian memvalidasi token, jadwal, jarak Haversine, dan mencatat kehadiran ke basis data, sementara layar monitor kiosk di kantor secara langsung menampilkan notifikasi pop-up konfirmasi nama karyawan beserta suara pemberitahuan.
+      </p>
+    </li>
+    <li>
+      <strong>Pengajuan dan Persetujuan Izin atau Sakit</strong>
+      <p>
+        Apabila karyawan berhalangan hadir karena sakit atau keperluan izin, karyawan dapat membuka menu <strong>Izin/Sakit</strong> pada aplikasi PWA, memilih jenis pengajuan (Izin atau Sakit), mengisi tanggal mulai dan tanggal selesai, menuliskan alasan pengajuan, lalu menekan tombol <strong>Kirim Pengajuan</strong>. Administrator memeriksa daftar permohonan tersebut melalui menu <strong>Izin &amp; Sakit</strong> pada dashboard admin dan dapat memilih untuk menyetujui atau menolak pengajuan beserta catatan tinjauan. Ketika pengajuan disetujui, sistem secara otomatis mengisi catatan status kehadiran karyawan pada rentang tanggal terkait sebagai Izin atau Sakit.
+      </p>
+    </li>
+    <li>
+      <strong>Pemantauan Data, Pembuatan Laporan (Keluaran), dan Pencadangan Data</strong>
+      <p>
+        Sepanjang jam kerja, administrator dapat memantau ringkasan kehadiran langsung pada halaman <strong>Dashboard</strong> yang menampilkan jumlah karyawan hadir, terlambat, izin, sakit, tidak hadir, daftar karyawan yang belum melakukan check-out, grafik tren, serta peringkat kedisiplinan karyawan. Untuk menghasilkan keluaran laporan administrasi, administrator membuka menu <strong>Laporan</strong>, menyaring data berdasarkan bulan, tanggal spesifik, departemen, status kehadiran, atau nama karyawan, lalu menekan tombol <strong>Cetak Laporan</strong> untuk mencetak dokumen rekap rapi atau <strong>Unduh CSV</strong> untuk mengunduh berkas data siap olah pada aplikasi spreadsheet. Selain pencadangan harian otomatis ke USB flashdisk pada pukul 02:15, administrator juga dapat membuka menu <strong>Backup &amp; Restore</strong> kapan saja untuk membuat cadangan manual basis data SQLite, mengunduh arsip cadangan, atau memulihkan basis data dari file cadangan yang tersedia.
+      </p>
+    </li>
+  </ol>
+
+</body>
+</html>

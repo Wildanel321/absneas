@@ -8,7 +8,7 @@
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
   <link rel="apple-touch-icon" href="/icons/icon-192.png">
-  <link rel="stylesheet" href="/assets/css/app.css">
+  <link rel="stylesheet" href="/assets/css/app.css?v=20261130">
   <?php if (($activeNav ?? '') === 'settings'): ?>
     <link rel="stylesheet" href="/assets/css/leaflet.css">
   <?php endif; ?>

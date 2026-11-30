@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'smart-attendance-static-v3';
+const CACHE_VERSION = 'smart-attendance-static-v4';
 const STATIC_ASSETS = [
   '/assets/css/app.css',
   '/assets/js/app.js',

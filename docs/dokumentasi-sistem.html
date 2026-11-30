@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>Dokumentasi Sistem Smart Attendance - Raspberry Pi Edition</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 18mm 16mm 18mm 16mm;
+      @bottom-right {
+        content: counter(page);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif;
+      font-size: 10pt;
+      line-height: 1.55;
+      color: #1e293b;
+      background-color: #ffffff;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Cover Page */
+    .cover {
+      page-break-after: always;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      min-height: 250mm;
+      padding: 30mm 10mm 20mm 10mm;
+      border-top: 6px solid #5b3fd6;
+    }
+
+    .cover-header {
+      margin-top: 10mm;
+    }
+
+    .cover-badge {
+      display: inline-block;
+      background: #eef2ff;
+      color: #4338ca;
+      font-weight: 700;
+      font-size: 9pt;
+      padding: 4px 12px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 12mm;
+      border: 1px solid #c7d2fe;
+    }
+
+    .cover-title {
+      font-size: 28pt;
+      font-weight: 800;
+      color: #0f1d3a;
+      line-height: 1.15;
+      margin: 0 0 6mm 0;
+      letter-spacing: -0.5px;
+    }
+
+    .cover-subtitle {
+      font-size: 13pt;
+      color: #475569;
+      line-height: 1.45;
+      margin: 0 0 15mm 0;
+      max-width: 520pt;
+    }
+
+    .cover-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16pt;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 16pt;
+      margin-top: 20mm;
+    }
+
+    .cover-meta-item strong {
+      display: block;
+      color: #0f1d3a;
+      font-size: 9pt;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 2pt;
+    }
+
+    .cover-meta-item span {
+      color: #475569;
+      font-size: 10pt;
+    }
+
+    .cover-footer {
+      border-top: 1px solid #e2e8f0;
+      padding-top: 8mm;
+      display: flex;
+      justify-content: space-between;
+      color: #64748b;
+      font-size: 8.5pt;
+    }
+
+    /* Headings & Structure */
+    h1 {
+      font-size: 16pt;
+      color: #0f1d3a;
+      border-bottom: 2px solid #5b3fd6;
+      padding-bottom: 4pt;
+      margin-top: 0;
+      margin-bottom: 12pt;
+      page-break-after: avoid;
+    }
+
+    h2 {
+      font-size: 12.5pt;
+      color: #0f1d3a;
+      margin-top: 14pt;
+      margin-bottom: 6pt;
+      page-break-after: avoid;
+    }
+
+    h3 {
+      font-size: 10.5pt;
+      color: #334155;
+      margin-top: 10pt;
+      margin-bottom: 4pt;
+      page-break-after: avoid;
+    }
+
+    p {
+      margin-top: 0;
+      margin-bottom: 8pt;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin-top: 0;
+      margin-bottom: 8pt;
+      padding-left: 18pt;
+    }
+
+    li {
+      margin-bottom: 3pt;
+    }
+
+    .page-break {
+      page-break-before: always;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6pt;
+      margin-bottom: 12pt;
+      font-size: 8.8pt;
+    }
+
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 6pt 8pt;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background-color: #0f1d3a;
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 8.5pt;
+      letter-spacing: 0.3px;
+    }
+
+    tr:nth-child(even) td {
+      background-color: #f8fafc;
+    }
+
+    /* Cards, Callouts & Badges */
+    .callout {
+      border-left: 4px solid #5b3fd6;
+      background: #f8fafc;
+      padding: 8pt 12pt;
+      margin: 8pt 0 12pt 0;
+      border-radius: 0 6px 6px 0;
+      font-size: 9pt;
+      border-top: 1px solid #e2e8f0;
+      border-right: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .callout-success {
+      border-left-color: #0e7c5b;
+      background: #ecfdf5;
+      color: #064e3b;
+    }
+
+    .callout-warning {
+      border-left-color: #9a5b00;
+      background: #fffbeb;
+      color: #78350f;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 1.5pt 5pt;
+      font-size: 7.5pt;
+      font-weight: 700;
+      border-radius: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .badge-navy { background: #0f1d3a; color: #ffffff; }
+    .badge-purple { background: #5b3fd6; color: #ffffff; }
+    .badge-green { background: #0e7c5b; color: #ffffff; }
+    .badge-orange { background: #9a5b00; color: #ffffff; }
+
+    /* Workflow Box */
+    .flow-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #f8fafc;
+      padding: 10pt;
+      margin-bottom: 10pt;
+    }
+
+    .flow-step {
+      display: flex;
+      align-items: flex-start;
+      margin-bottom: 6pt;
+    }
+
+    .flow-step:last-child {
+      margin-bottom: 0;
+    }
+
+    .flow-number {
+      width: 20pt;
+      height: 20pt;
+      background: #5b3fd6;
+      color: #ffffff;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8.5pt;
+      font-weight: 700;
+      margin-right: 8pt;
+      flex-shrink: 0;
+      line-height: 20pt;
+      text-align: center;
+    }
+
+    .flow-content {
+      flex: 1;
+      font-size: 8.8pt;
+    }
+
+    .flow-content strong {
+      color: #0f1d3a;
+    }
+
+    code {
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 8.5pt;
+      background: #f1f5f9;
+      padding: 1pt 3pt;
+      border-radius: 3px;
+      color: #0f1d3a;
+      border: 1px solid #e2e8f0;
+    }
+
+    pre {
+      background: #0f1d3a;
+      color: #f8fafc;
+      padding: 8pt 10pt;
+      border-radius: 6px;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 8pt;
+      line-height: 1.4;
+      overflow-x: hidden;
+      margin: 6pt 0 10pt 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- COVER PAGE -->
+  <div class="cover">
+    <div class="cover-header">
+      <span class="cover-badge">Dokumentasi Teknis &amp; Panduan Arsitektur</span>
+      <h1 class="cover-title">Smart Attendance<br>Raspberry Pi Edition</h1>
+      <p class="cover-subtitle">
+        Sistem absensi karyawan mandiri berbasis web PWA, QR Code dinamis rotasi berkala,
+        validasi GPS Geofencing di server, dan notifikasi suara TV kantor.
+      </p>
+    </div>
+
+    <div class="cover-meta-grid">
+      <div class="cover-meta-item">
+        <strong>Target Perangkat Keras</strong>
+        <span>Raspberry Pi 3 Model B (1 GB RAM, ARM64) / Cloud VPS</span>
+      </div>
+      <div class="cover-meta-item">
+        <strong>Stack Teknologi</strong>
+        <span>Pure PHP 8.2+ Native, SQLite3 (WAL), Vanilla JS/CSS</span>
+      </div>
+      <div class="cover-meta-item">
+        <strong>Jaringan &amp; Keamanan</strong>
+        <span>Cloudflare Tunnel (HTTPS), HMAC-SHA256, CSRF, Geofence</span>
+      </div>
+      <div class="cover-meta-item">
+        <strong>Penyimpanan &amp; Backup</strong>
+        <span>SQLite Online Backup API, USB Sync Otomatis, Retensi 30 Hari</span>
+      </div>
+      <div class="cover-meta-item">
+        <strong>Kapasitas Pengguna</strong>
+        <span>Disesuaikan untuk tim kantor kecil (hingga 30 karyawan)</span>
+      </div>
+      <div class="cover-meta-item">
+        <strong>Status Rilis</strong>
+        <span>Produksi Siap Pakai (V8 Update)</span>
+      </div>
+    </div>
+
+    <div class="cover-footer">
+      <span>Smart Attendance System Specification</span>
+      <span>November 2026</span>
+    </div>
+  </div>
+
+  <!-- BAB 1: RINGKASAN EKSEKUTIF & TEKNOLOGI -->
+  <div>
+    <h1>1. Ringkasan Eksekutif &amp; Arsitektur Teknologi</h1>
+    <p>
+      <strong>Smart Attendance</strong> adalah aplikasi presensi karyawan terintegrasi yang dirancang khusus untuk berjalan dengan performa tinggi pada perangkat komputasi hemat daya seperti <strong>Raspberry Pi 3 Model B</strong> (RAM 1 GB, arsitektur ARM64) maupun server lokal kantor. Sistem ini menggantikan mesin absensi biometrik fisik atau layanan cloud pihak ketiga yang berbayar bulanan, dengan tetap menjaga keamanan tingkat tinggi, kedaulatan data di server sendiri, dan pengalaman pengguna modern.
+    </p>
+
+    <h2>1.1 Tumpukan Teknologi (Technology Stack)</h2>
+    <p>
+      Seluruh komponen teknologi dipilih berdasarkan efisiensi memori, ketiadaan proses kompilasi rumit, dan kompatibilitas native pada arsitektur ARM64:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 25%;">Komponen</th>
+          <th style="width: 30%;">Teknologi Terpilih</th>
+          <th>Alasan &amp; Keunggulan Teknis</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Backend Core</strong></td>
+          <td>Pure PHP 8.2+ Native (No Heavy Framework)</td>
+          <td>Nol latensi cold-start, konsumsi RAM hanya ~15-30 MB, eksekusi cepat, dan sangat stabil untuk CPU ARM Cortex-A53 Raspberry Pi 3.</td>
+        </tr>
+        <tr>
+          <td><strong>Basis Data</strong></td>
+          <td>SQLite 3 (WAL Mode &amp; Foreign Keys)</td>
+          <td>Mode Write-Ahead Logging (WAL) memungkinkan proses baca dan tulis berjalan bersamaan tanpa saling mengunci (concurrency aman). Tanpa daemon database berat seperti MySQL/PostgreSQL.</td>
+        </tr>
+        <tr>
+          <td><strong>Web Server &amp; Gateway</strong></td>
+          <td>Nginx + PHP-FPM (Pool ondemand)</td>
+          <td>PHP-FPM dikonfigurasi dengan mode <code>ondemand</code> (maksimal 5 worker) sehingga hanya aktif saat ada transaksi absensi, menghemat RAM saat idle.</td>
+        </tr>
+        <tr>
+          <td><strong>Peta &amp; Geofencing</strong></td>
+          <td>Leaflet.js v1.9.4 + OpenStreetMap</td>
+          <td>Pustaka peta interaktif yang 100% gratis, tanpa ketergantungan API key Google Maps, dan tanpa potensi tagihan bulanan.</td>
+        </tr>
+        <tr>
+          <td><strong>Frontend Karyawan &amp; Admin</strong></td>
+          <td>HTML5, CSS3 Modern, Vanilla JavaScript</td>
+          <td>Tanpa framework berat (React/Vue/Angular), rendering sisi server (SSR) instan, mendukung tema terang/gelap native, dan sangat ringan pada browser smartphone.</td>
+        </tr>
+        <tr>
+          <td><strong>PWA (Progressive Web App)</strong></td>
+          <td>Service Worker + Web App Manifest</td>
+          <td>Dapat di-install di Android, iOS, dan Desktop layaknya aplikasi native. Aset statis di-cache lokal; transaksi absensi tetap divalidasi ke server.</td>
+        </tr>
+        <tr>
+          <td><strong>Generator &amp; Scanner QR</strong></td>
+          <td>Pure PHP ISO/IEC 18004 SVG + jsQR Local</td>
+          <td>QR Code di-generate langsung oleh CPU lokal tanpa memanggil API cloud luar. Pemindaian kamera menggunakan <code>BarcodeDetector</code> native dengan fallback pustaka lokal <code>jsQR</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>Audio &amp; Voice TV</strong></td>
+          <td>Web Audio API &amp; Web Speech API</td>
+          <td>Menghasilkan nada chime 2-tone lokal serta pengumuman suara bahasa Indonesia native di monitor TV kantor tanpa membutuhkan file MP3 eksternal.</td>
+        </tr>
+        <tr>
+          <td><strong>Jaringan &amp; SSL</strong></td>
+          <td>Cloudflare Tunnel (cloudflared)</td>
+          <td>Menyediakan akses HTTPS aman dari internet tanpa port forwarding di router kantor, tanpa IP publik statis, serta memenuhi syarat izin kamera dan GPS browser.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout callout-success">
+      <strong>Kunci Performa Raspberry Pi 3:</strong> Kombinasi Nginx, PHP-FPM ondemand, dan SQLite WAL mode membuat penggunaan RAM sistem secara keseluruhan tetap berada di bawah 250 MB dari total 1 GB yang tersedia, menyisakan kapasitas memori yang sangat longgar untuk operasional harian.
+    </div>
+  </div>
+
+  <div class="page-break"></div>
+
+  <!-- BAB 2: CARA KERJA SISTEM -->
+  <div>
+    <h1>2. Cara Kerja Sistem (System Workflow &amp; Security)</h1>
+    <p>
+      Sistem Smart Attendance membagi alur kerja ke dalam beberapa lapisan pengamanan berlapis untuk mencegah segala bentuk kecurangan absensi, manipulasi lokasi, maupun penggunaan kembali token QR (replay attack).
+    </p>
+
+    <h2>2.1 Alur Rotasi QR Code Dinamis di Monitor Kantor (/kiosk)</h2>
+    <div class="flow-box">
+      <div class="flow-step">
+        <div class="flow-number">1</div>
+        <div class="flow-content">
+          <strong>Penerbitan Token Kriptografis:</strong> Backend secara periodik menerbitkan payload unik dengan format:
+          <code>SAT1|mode|expires_at|nonce|hmac_signature</code>.
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-number">2</div>
+        <div class="flow-content">
+          <strong>Tanda Tangan Digital HMAC-SHA256:</strong> Payload ditandatangani menggunakan rahasia <code>APP_KEY</code> server sehingga token tidak dapat dipalsukan atau dibuat sendiri oleh pihak luar.
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-number">3</div>
+        <div class="flow-content">
+          <strong>Rotasi Otomatis Berkala:</strong> Token memiliki masa berlaku singkat (default 45 detik) dan QR pada monitor diperbarui setiap 30 detik. Token lama otomatis dicabut (revoked) oleh server.
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-number">4</div>
+        <div class="flow-content">
+          <strong>Pergantian Sesi Otomatis (Check-in &amp; Check-out):</strong> Sesi monitor otomatis berpindah dari QR Masuk ke QR Pulang berdasarkan jam kerja (Senin-Jumat pukul 13:30 menjelang pulang jam 14:00; Sabtu pukul 11:30 menjelang pulang jam 12:00).
+        </div>
+      </div>
+    </div>
+
+    <h2>2.2 Alur Pemindaian dan Validasi Berlapis Presensi Karyawan</h2>
+    <p>Saat karyawan tiba di kantor dan membuka PWA di smartphone mereka:</p>
+
+    <div class="flow-box">
+      <div class="flow-step">
+        <div class="flow-number">1</div>
+        <div class="flow-content">
+          <strong>Aktivasi Sensor GPS &amp; Kamera:</strong> PWA meminta izin kamera dan Geolocation API browser dengan opsi akurasi tinggi (<code>enableHighAccuracy: true</code>).
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-number">2</div>
+        <div class="flow-content">
+          <strong>Pemindaian QR &amp; Jepretan Selfie Instan:</strong> Saat QR di monitor terdeteksi oleh kamera smartphone, PWA secara instan mengambil foto selfie dari kamera depan, mengompresnya di canvas HTML5 menjadi format JPEG ringan (~20 KB).
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-number">3</div>
+        <div class="flow-content">
+          <strong>Pengiriman Payload Terproteksi CSRF:</strong> Karyawan mengirim token QR, foto selfie, koordinat latitude, longitude, dan estimasi akurasi GPS ke endpoint <code>/api/attendance/scan</code>.
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-number">4</div>
+        <div class="flow-content">
+          <strong>Validasi Server 1 (Integritas Token):</strong> Server memeriksa keabsahan HMAC token, memastikan token belum kedaluwarsa, dan memastikan token belum pernah dipakai oleh karyawan yang bersangkutan (anti-replay).
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-number">5</div>
+        <div class="flow-content">
+          <strong>Validasi Server 2 (Geofencing Haversine):</strong> Server menghitung jarak titik koordinat karyawan ke koordinat kantor menggunakan rumus Haversine. Jika jarak melebihi radius kantor (default 100 m) atau akurasi GPS terlalu rendah (>150 m), absensi langsung <strong>ditolak</strong>.
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-number">6</div>
+        <div class="flow-content">
+          <strong>Pencatatan Presensi &amp; Deteksi Keterlambatan:</strong> Jika lolos seluruh pengujian, server menyimpan jam masuk/pulang, foto selfie, jarak GPS, dan menghitung otomatis status kehadiran (Tepat Waktu atau Terlambat X menit berdasarkan toleransi).
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-number">7</div>
+        <div class="flow-content">
+          <strong>Notifikasi Audio &amp; Pop-up TV Otomatis:</strong> Layar monitor kantor yang sedang polling secara instan menampilkan pop-up nama karyawan yang baru saja absen, memainkan nada chime, dan mengumumkan secara lisan lewat speaker TV: <em>"[Nama Karyawan] berhasil absen masuk/pulang"</em>.
+        </div>
+      </div>
+    </div>
+
+    <div class="callout callout-warning">
+      <strong>Catatan Keamanan Anti-Spoofing:</strong> GPS browser tidak pernah dijadikan satu-satunya tolok ukur. Keamanan diperkuat oleh keharusan memindai QR Code fisik yang berputar cepat di layar monitor kantor dan verifikasi visual foto selfie karyawan.
+    </div>
+  </div>
+
+  <div class="page-break"></div>
+
+  <!-- BAB 3: FITUR-FITUR SISTEM -->
+  <div>
+    <h1>3. Fitur-Fitur Lengkap Sistem</h1>
+    <p>Smart Attendance dirancang dengan 3 antarmuka terpisah: PWA Karyawan, Monitor TV Kantor (Kiosk), dan Dashboard Administrator.</p>
+
+    <h2>3.1 Antarmuka Karyawan (PWA Mobile-First)</h2>
+    <ul>
+      <li><strong>Instalasi Tanpa App Store:</strong> Dapat ditambahkan ke Home Screen smartphone Android dan iOS sebagai Progressive Web App tanpa melalui Google Play atau Apple App Store.</li>
+      <li><strong>Beranda Personal:</strong> Menampilkan ringkasan jam masuk, jam pulang, status absensi hari ini, serta jadwal jam operasional kantor.</li>
+      <li><strong>Pemindai QR &amp; Kamera Selfie Terintegrasi:</strong> Tampilan viewfinder pemindaian QR interaktif dilengkapi indikator status jarak GPS ke kantor secara real-time.</li>
+      <li><strong>Riwayat Presensi Bulanan:</strong> Tabel riwayat kehadiran lengkap dengan jam masuk, jam pulang, jarak GPS, dan status kedisiplinan.</li>
+      <li><strong>Formulir Pengajuan Izin &amp; Sakit:</strong> Fitur mandiri bagi karyawan untuk mengajukan permohonan izin atau sakit lengkap dengan rentang tanggal dan alasan.</li>
+      <li><strong>Manajemen Profil &amp; Keamanan Akun:</strong> Karyawan dapat memperbarui informasi kontak pribadi dan mengganti password akun secara mandiri.</li>
+      <li><strong>Halaman Offline Informatif:</strong> Ketika perangkat kehilangan koneksi internet, halaman offline mandiri dengan animasi ilustrasi akan ditampilkan menginformasikan bahwa presensi memerlukan koneksi online.</li>
+    </ul>
+
+    <h2>3.2 Antarmuka Monitor Kantor (Kiosk Display)</h2>
+    <ul>
+      <li><strong>Desain Layar Penuh (Fullscreen) Terpusat:</strong> Tata letak khusus layar monitor/TV kantor dengan QR Code berukuran besar di tengah sehingga mudah dipindai dari jarak pandang yang nyaman.</li>
+      <li><strong>Bar Progres Hitung Mundur:</strong> Animasi garis visual dan angka detik penunjuk sisa masa berlaku QR code sebelum berganti ke token berikutnya.</li>
+      <li><strong>Jam Digital &amp; Tanggal Bahasa Indonesia:</strong> Penunjuk waktu resmi server dengan tipografi angka tabular yang presisi tanpa pergeseran layout.</li>
+      <li><strong>Notifikasi Banner Pop-up Mengambang:</strong> Saat karyawan berhasil absen, banner visual muncul di monitor menampilkan nama karyawan dan jenis presensi.</li>
+      <li><strong>Suara Chime &amp; Text-to-Speech (Bahasa Indonesia):</strong> Notifikasi audio otomatis membacakan pengumuman kehadiran menggunakan logat Indonesia melalui Web Speech API.</li>
+      <li><strong>Tombol Kontrol Audio Autoplay:</strong> Tombol interaktif untuk mengaktifkan izin pemutaran audio browser TV kantor.</li>
+      <li><strong>Statistik Harian Real-time:</strong> Menampilkan jumlah karyawan yang sudah melakukan check-in dan check-out pada hari berjalan.</li>
+    </ul>
+
+    <h2>3.3 Antarmuka Administrator (Admin Dashboard)</h2>
+    <ul>
+      <li><strong>Ringkasan KPI Real-Time:</strong> Kartu statistik utama yang mencatat total karyawan aktif, jumlah hadir, tepat waktu, terlambat, izin, sakit, alpa, dan karyawan yang belum check-out.</li>
+      <li><strong>4 Grafik Interaktif SVG (Tanpa Pustaka Eksternal):</strong>
+        <ol>
+          <li>Grafik batang tumpuk kehadiran harian 14 hari terakhir.</li>
+          <li>Grafik jumlah keterlambatan harian beserta rata-rata menit telat.</li>
+          <li>Grafik tren komparasi bulanan sepanjang tahun berjalan.</li>
+          <li>Grafik distribusi izin dan sakit per pekan dalam bulan terpilih.</li>
+        </ol>
+      </li>
+      <li><strong>Ranking Kedisiplinan Karyawan:</strong> Algoritma pemeringkatan otomatis berdasarkan persentase kehadiran tepat waktu dengan bobot pengurangan poin untuk menit keterlambatan dan hari tanpa keterangan.</li>
+      <li><strong>Peta Geofencing Interaktif (Leaflet OSM):</strong> Peta visual kantor yang memungkinkan admin menggeser pin lokasi kantor, melihat lingkaran radius, atau menempelkan (paste) koordinat dari Google Maps secara otomatis.</li>
+      <li><strong>Jadwal Kerja Fleksibel &amp; Hari Sabtu:</strong> Pengaturan jam masuk, jam pulang hari biasa (14:00), jam pulang hari Sabtu (12:00), toleransi telat (07:45 - 08:05), dan kalender hari libur nasional.</li>
+      <li><strong>Manajemen Karyawan &amp; Departemen:</strong> Tambah karyawan baru dengan penomoran kode otomatis (EMP-xxx), reset password, aktivasi/nonaktifkan akun, dan pemisahan role.</li>
+      <li><strong>Laporan Kehadiran &amp; Format Siap Cetak (Print-Ready):</strong> Filter tanggal, departemen, status presensi, ekspor ke file CSV, serta layout cetak resmi lengkap dengan foto selfie dan kolom tanda tangan pimpinan.</li>
+      <li><strong>Pusat Backup &amp; Restore SQLite:</strong> Pembuatan snapshot database instan, pengujian integritas <code>PRAGMA integrity_check</code>, sinkronisasi otomatis ke USB flashdisk, dan pengembalian database dari file backup.</li>
+      <li><strong>Log Audit Keamanan:</strong> Pencatatan 150 aktivitas administratif penting lengkap dengan identitas aktor, alamat IP, timestamp, dan payload perubahan data.</li>
+    </ul>
+  </div>
+
+  <div class="page-break"></div>
+
+  <!-- BAB 4: PANDUAN DEPLOYMENT & OPERASIONAL RASPBERRY PI -->
+  <div>
+    <h1>4. Panduan Deployment &amp; Operasional Raspberry Pi 3</h1>
+    <p>
+      Berikut adalah spesifikasi rekomendasi dan langkah instalasi produksi satu perintah pada Raspberry Pi OS Lite 64-bit (ARM64).
+    </p>
+
+    <h2>4.1 Kebutuhan Perangkat Keras (Hardware Requirements)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Komponen</th>
+          <th>Spesifikasi Rekomendasi</th>
+          <th>Keterangan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Papan Single Board (SBC)</td>
+          <td>Raspberry Pi 3 Model B (atau 3B+ / 4B)</td>
+          <td>Quad-core ARM Cortex-A53, RAM 1 GB.</td>
+        </tr>
+        <tr>
+          <td>Penyimpanan Sistem</td>
+          <td>MicroSD Class 10 / A1 minimal 16 GB</td>
+          <td>Direkomendasikan merek ternama dengan kecepatan baca-tulis tinggi.</td>
+        </tr>
+        <tr>
+          <td>Media Backup Eksternal</td>
+          <td>USB Flashdisk minimal 8 GB (Format ext4/exFAT)</td>
+          <td>Dipasang pada port USB Raspberry Pi untuk cadangan harian.</td>
+        </tr>
+        <tr>
+          <td>Catu Daya (Power Supply)</td>
+          <td>Adaptor Resmi 5V 2.5A Micro-USB</td>
+          <td>Kestabilan daya mencegah kerusakan sistem file pada MicroSD.</td>
+        </tr>
+        <tr>
+          <td>Konektivitas Jaringan</td>
+          <td>Kabel LAN Ethernet atau WiFi 2.4 GHz</td>
+          <td>Kabel LAN lebih diutamakan untuk kestabilan koneksi monitor.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>4.2 Prosedur Instalasi Otomatis (Single Command)</h2>
+    <p>Setelah Raspberry Pi OS Lite 64-bit terpasang dan dapat diakses via SSH, jalankan:</p>
+    <pre># 1. Unduh repositori kode
+git clone https://github.com/Wildanel321/absneas.git
+cd absneas
+
+# 2. Berikan izin eksekusi dan jalankan script installer otomatis
+chmod +x scripts/*.sh
+sudo bash scripts/install-rpi.sh</pre>
+
+    <p>Script installer <code>scripts/install-rpi.sh</code> akan secara otomatis:</p>
+    <ol>
+      <li>Menginstal paket sistem: <code>nginx</code>, <code>php-fpm</code>, <code>php-sqlite3</code>, <code>php-gd</code>, <code>sqlite3</code>, dan utilitas pendukung.</li>
+      <li>Menyalin aplikasi ke direktori standar <code>/var/www/smart-attendance</code> dengan kepemilikan user <code>www-data</code> dan hak akses ketat (mode 600 untuk file <code>.env</code>).</li>
+      <li>Membuat kunci enkripsi unik <code>APP_KEY</code> dan <code>KIOSK_KEY</code> acak serta menjalankan migrasi tabel SQLite.</li>
+      <li>Memasang konfigurasi PHP-FPM hemat RAM (mode <code>ondemand</code>) dan konfigurasi Nginx port <code>8080</code>.</li>
+      <li>Memasang unit <code>systemd</code> timer untuk menjalankan backup otomatis setiap hari pukul 02:15.</li>
+    </ol>
+
+    <h2>4.3 Konfigurasi Automount USB Flashdisk</h2>
+    <p>Agar backup harian dapat otomatis disalin ke flashdisk eksternal:</p>
+    <pre># Cari UUID flashdisk USB
+lsblk -f
+
+# Buat folder mount point
+sudo mkdir -p /mnt/usb-backup
+
+# Tambahkan baris automount ke /etc/fstab (contoh untuk partisi ext4)
+UUID=&lt;UUID-FLASHDISK-ANDA&gt; /mnt/usb-backup ext4 defaults,nofail,noatime 0 2
+
+# Mount partisi dan berikan izin tulis untuk www-data
+sudo mount -a
+sudo mkdir -p /mnt/usb-backup/smart-attendance
+sudo chown -R www-data:www-data /mnt/usb-backup/smart-attendance</pre>
+
+    <h2>4.4 Penerbitan Domain Publik HTTPS (Cloudflare Tunnel)</h2>
+    <p>PWA browser mewajibkan koneksi HTTPS untuk membuka kamera dan GPS. Cloudflare Tunnel menyediakan koneksi SSL gratis tanpa IP publik statis:</p>
+    <pre># Pasang cloudflared ARM64 di Raspberry Pi
+curl -L https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-arm64.deb -o cloudflared.deb
+sudo dpkg -i cloudflared.deb
+
+# Login dan hubungkan tunnel ke domain Anda
+cloudflared tunnel login
+cloudflared tunnel create smart-attendance
+cloudflared tunnel route dns smart-attendance absensi.domainkantor.com
+
+# Pasang service agar berjalan otomatis saat Raspberry Pi booting
+sudo cloudflared service install
+sudo systemctl enable --now cloudflared</pre>
+
+    <div class="callout callout-success">
+      <strong>Hasil Akhir:</strong> Aplikasi dapat diakses karyawan dari smartphone di alamat <code>https://absensi.domainkantor.com</code> dengan sertifikat SSL valid, monitor kantor membuka alamat Kiosk secara lokal atau publik, dan database mencadangkan dirinya sendiri ke USB setiap malam.
+    </div>
+  </div>
+
+</body>
+</html>
