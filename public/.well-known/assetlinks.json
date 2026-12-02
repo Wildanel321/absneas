@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "absen.kantor.tugaspti",
+      "sha256_cert_fingerprints": [
+        "9B:CE:4C:91:2A:2A:53:13:59:1B:43:2E:D8:C9:88:CD:B0:3D:8B:69:63:F8:8C:FF:D6:71:4C:16:8B:AE:8D:40"
+      ]
+    }
+  }
+]
