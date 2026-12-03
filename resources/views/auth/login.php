@@ -53,6 +53,7 @@
       </div>
     </section>
   </main>
+  <script src="/assets/js/capacitor-bridge.js" defer></script>
   <script src="/assets/js/app.js" defer></script>
 </body>
 </html>

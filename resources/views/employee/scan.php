@@ -36,6 +36,7 @@
 
   <div class="scanner-stage" style="margin-bottom:14px;">
     <video id="scannerVideo" playsinline muted width="720" height="540"></video>
+    <img id="selfiePreviewImg" alt="Pratinjau foto selfie" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:10px;">
     <div id="scannerReticle" class="scanner-reticle" aria-hidden="true">
       <div class="scanner-reticle-box"></div>
     </div>
@@ -46,8 +47,17 @@
   </div>
 
   <div id="selfieActionRow" class="action-row" style="display:none;margin-bottom:14px;">
-    <button type="button" id="snapSelfieBtn" class="btn btn-primary" style="min-height:44px;width:100%;">
-      Ambil Foto Selfie &amp; Kirim Absensi
+    <button type="button" id="snapSelfieBtn" class="btn btn-primary" style="min-height:48px;width:100%;">
+      Ambil Foto Selfie
+    </button>
+  </div>
+
+  <div id="selfieConfirmRow" class="action-row" style="display:none;margin-bottom:14px;gap:10px;">
+    <button type="button" id="confirmSelfieBtn" class="btn btn-primary" style="min-height:48px;flex:1;">
+      Kirim Absensi
+    </button>
+    <button type="button" id="retakeSelfieBtn" class="btn btn-secondary" style="min-height:48px;">
+      Foto Ulang
     </button>
   </div>
 

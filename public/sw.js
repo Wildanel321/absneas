@@ -1,6 +1,7 @@
-const CACHE_VERSION = 'smart-attendance-static-v4';
+const CACHE_VERSION = 'smart-attendance-static-v5';
 const STATIC_ASSETS = [
   '/assets/css/app.css',
+  '/assets/js/capacitor-bridge.js',
   '/assets/js/app.js',
   '/assets/js/charts.js',
   '/assets/js/scanner.js',

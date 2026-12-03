@@ -64,6 +64,7 @@
     </nav>
   </div>
 
+  <script src="/assets/js/capacitor-bridge.js" defer></script>
   <script src="/assets/js/app.js" defer></script>
   <?php if (($activeNav ?? '') === 'scan'): ?>
     <script src="/assets/js/vendor/jsqr.js" defer></script>

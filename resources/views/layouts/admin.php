@@ -124,6 +124,7 @@
   <?php if (($activeNav ?? '') === 'settings'): ?>
     <script src="/assets/js/vendor/leaflet.js" defer></script>
   <?php endif; ?>
+  <script src="/assets/js/capacitor-bridge.js" defer></script>
   <script src="/assets/js/app.js" defer></script>
   <?php if (($activeNav ?? '') === 'dashboard'): ?>
     <script src="/assets/js/charts.js" defer></script>

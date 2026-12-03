@@ -367,6 +367,21 @@
     }
   }
 
+  function initLiveClock() {
+    const el = document.getElementById('empLiveClock');
+    if (!el) return;
+    const update = () => {
+      el.textContent = new Date().toLocaleTimeString('id-ID', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+      });
+    };
+    update();
+    window.setInterval(update, 1000);
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initTheme();
     initDrawer();
@@ -376,5 +391,6 @@
     initOfficeGpsFill();
     initCopyButtons();
     initPwa();
+    initLiveClock();
   });
 })();

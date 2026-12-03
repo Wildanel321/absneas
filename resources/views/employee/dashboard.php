@@ -2,9 +2,8 @@
 use App\Services\AttendanceService;
 $checkinTime = !empty($todayAtt['checkin_at']) ? substr((string) $todayAtt['checkin_at'], 11, 5) : '--:--';
 $checkoutTime = !empty($todayAtt['checkout_at']) ? substr((string) $todayAtt['checkout_at'], 11, 5) : '--:--';
-$needsCheckout = !empty($todayAtt['checkin_at']) && empty($todayAtt['checkout_at']);
-$alreadyDone = !empty($todayAtt['checkin_at']) && !empty($todayAtt['checkout_at']);
-$ctaLabel = $needsCheckout ? 'Scan QR Check-out' : ($alreadyDone ? 'Absensi Hari Ini Selesai' : 'Scan QR Check-in');
+$hasCheckedIn = !empty($todayAtt['checkin_at']);
+$hasCheckedOut = !empty($todayAtt['checkout_at']);
 ?>
 
 <section class="emp-status-hero">
@@ -16,7 +15,7 @@ $ctaLabel = $needsCheckout ? 'Scan QR Check-out' : ($alreadyDone ? 'Absensi Hari
         <?php if (!empty($user['department_name'])): ?>
           &middot; <?= $e($user['department_name']) ?>
         <?php endif; ?>
-        &middot; <?= $e($today) ?>
+        &middot; <?= $e($today) ?> &middot; <strong id="empLiveClock" class="tabular">--:--:--</strong>
       </div>
     </div>
     <span class="badge badge-<?= $e($todayDesc['tone']) ?>"><?= $e($todayDesc['label']) ?></span>
@@ -35,8 +34,35 @@ $ctaLabel = $needsCheckout ? 'Scan QR Check-out' : ($alreadyDone ? 'Absensi Hari
     </div>
   </div>
 
-  <div class="action-row">
-    <a href="/app/scan" class="btn btn-primary btn-block"><?= $e($ctaLabel) ?></a>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+    <?php if (!$hasCheckedIn): ?>
+      <a href="/app/scan?intent=checkin" class="btn btn-primary" style="min-height:54px;font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;">
+        CHECK-IN MASUK
+      </a>
+    <?php else: ?>
+      <span class="btn btn-secondary" style="min-height:54px;font-size:0.95rem;display:flex;align-items:center;justify-content:center;opacity:0.75;cursor:default;">
+        ✓ Sudah Masuk (<?= $e($checkinTime) ?>)
+      </span>
+    <?php endif; ?>
+
+    <?php if ($hasCheckedIn && !$hasCheckedOut): ?>
+      <a href="/app/scan?intent=checkout" class="btn btn-primary" style="min-height:54px;font-size:1rem;font-weight:700;background:#0E7C5B;border-color:#0E7C5B;display:flex;align-items:center;justify-content:center;text-align:center;">
+        CHECK-OUT PULANG
+      </a>
+    <?php elseif ($hasCheckedOut): ?>
+      <span class="btn btn-secondary" style="min-height:54px;font-size:0.95rem;display:flex;align-items:center;justify-content:center;opacity:0.75;cursor:default;">
+        ✓ Sudah Pulang (<?= $e($checkoutTime) ?>)
+      </span>
+    <?php else: ?>
+      <a href="/app/scan?intent=checkout" class="btn btn-secondary" style="min-height:54px;font-size:0.95rem;display:flex;align-items:center;justify-content:center;text-align:center;">
+        CHECK-OUT PULANG
+      </a>
+    <?php endif; ?>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
+    <a href="/app/history" class="btn btn-ghost btn-sm" style="min-height:44px;display:flex;align-items:center;justify-content:center;">Riwayat Absensi</a>
+    <a href="/app/profile" class="btn btn-ghost btn-sm" style="min-height:44px;display:flex;align-items:center;justify-content:center;">Profil Saya</a>
   </div>
 </section>
 

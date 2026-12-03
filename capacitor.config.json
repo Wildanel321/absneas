@@ -1,0 +1,33 @@
+{
+  "appId": "absen.kantor.tugaspti",
+  "appName": "Smart Attendance",
+  "webDir": "capacitor-www",
+  "server": {
+    "url": "https://absen.poliwangi.online/app",
+    "androidScheme": "https",
+    "cleartext": false,
+    "allowNavigation": [
+      "absen.poliwangi.online"
+    ],
+    "errorPath": "index.html"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "launchAutoHide": true,
+      "backgroundColor": "#0F1D3A",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0F1D3A",
+      "overlaysWebView": false
+    }
+  }
+}

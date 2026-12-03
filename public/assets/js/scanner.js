@@ -35,6 +35,10 @@
     const selfieReticle = document.getElementById('selfieReticle');
     const selfieActionRow = document.getElementById('selfieActionRow');
     const snapSelfieBtn = document.getElementById('snapSelfieBtn');
+    const selfiePreviewImg = document.getElementById('selfiePreviewImg');
+    const selfieConfirmRow = document.getElementById('selfieConfirmRow');
+    const confirmSelfieBtn = document.getElementById('confirmSelfieBtn');
+    const retakeSelfieBtn = document.getElementById('retakeSelfieBtn');
 
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -42,6 +46,7 @@
     let stream = null;
     let rafId = null;
     let watchId = null;
+    let nativeWatchId = null;
     let detector = null;
     let scanning = false;
     let submitting = false;
@@ -62,55 +67,69 @@
       scanFeedbackEl.hidden = false;
     }
 
-    function startGps() {
-      if (!navigator.geolocation) {
-        if (gpsStatusEl) gpsStatusEl.textContent = 'GPS tidak didukung browser';
-        showFeedback('error', 'Browser ini tidak mendukung Geolocation API untuk verifikasi lokasi.');
-        return;
-      }
+    function handleGpsSuccess(pos) {
+      const lat = pos.coords.latitude;
+      const lng = pos.coords.longitude;
+      const acc = pos.coords.accuracy;
+      const dist = haversineMeters(lat, lng, officeLat, officeLng);
 
-      if (watchId !== null) {
+      lastPos = { latitude: lat, longitude: lng, accuracy: acc, distance: dist };
+
+      if (gpsDistanceEl) gpsDistanceEl.textContent = dist.toFixed(1) + ' m / ' + radiusM.toFixed(0) + ' m';
+      if (gpsAccuracyEl) gpsAccuracyEl.textContent = '+/- ' + Math.round(acc) + ' m';
+
+      if (acc > maxAccuracyM) {
+        if (gpsStatusEl) gpsStatusEl.textContent = 'Akurasi GPS terlalu rendah';
+      } else if (dist > radiusM) {
+        if (gpsStatusEl) gpsStatusEl.textContent = 'Di luar radius kantor';
+      } else {
+        if (gpsStatusEl) gpsStatusEl.textContent = 'Dalam radius kantor';
+      }
+    }
+
+    function handleGpsError(err) {
+      lastPos = null;
+      if (err && err.code === 1) {
+        if (gpsStatusEl) gpsStatusEl.textContent = 'Izin GPS ditolak';
+        showFeedback(
+          'error',
+          'Izin lokasi GPS ditolak. Aktifkan izin lokasi di pengaturan perangkat Anda lalu klik Muat Ulang GPS.'
+        );
+      } else if (err && err.code === 2) {
+        if (gpsStatusEl) gpsStatusEl.textContent = 'Sinyal GPS tidak tersedia';
+        showFeedback('warning', 'Sinyal GPS tidak tersedia. Aktifkan layanan lokasi (GPS) perangkat Anda.');
+      } else {
+        if (gpsStatusEl) gpsStatusEl.textContent = 'Waktu permintaan GPS habis';
+        showFeedback('warning', 'Gagal mengunci sinyal GPS tepat waktu. Coba pindah ke area terbuka.');
+      }
+    }
+
+    async function startGps() {
+      if (watchId !== null && navigator.geolocation) {
         navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+      }
+      if (nativeWatchId !== null && window.SmartAttendanceNative) {
+        await window.SmartAttendanceNative.clearWatch(nativeWatchId);
+        nativeWatchId = null;
       }
 
       if (gpsStatusEl) gpsStatusEl.textContent = 'Mencari sinyal GPS...';
 
+      if (window.SmartAttendanceNative && window.SmartAttendanceNative.isNative) {
+        nativeWatchId = await window.SmartAttendanceNative.watchGps(handleGpsSuccess, handleGpsError);
+        if (nativeWatchId !== null) return;
+      }
+
+      if (!navigator.geolocation) {
+        if (gpsStatusEl) gpsStatusEl.textContent = 'GPS tidak didukung browser';
+        showFeedback('error', 'Perangkat ini tidak mendukung Geolocation API untuk verifikasi lokasi.');
+        return;
+      }
+
       watchId = navigator.geolocation.watchPosition(
-        (pos) => {
-          const lat = pos.coords.latitude;
-          const lng = pos.coords.longitude;
-          const acc = pos.coords.accuracy;
-          const dist = haversineMeters(lat, lng, officeLat, officeLng);
-
-          lastPos = { latitude: lat, longitude: lng, accuracy: acc, distance: dist };
-
-          if (gpsDistanceEl) gpsDistanceEl.textContent = dist.toFixed(1) + ' m / ' + radiusM.toFixed(0) + ' m';
-          if (gpsAccuracyEl) gpsAccuracyEl.textContent = '+/- ' + Math.round(acc) + ' m';
-
-          if (acc > maxAccuracyM) {
-            if (gpsStatusEl) gpsStatusEl.textContent = 'Akurasi GPS terlalu rendah';
-          } else if (dist > radiusM) {
-            if (gpsStatusEl) gpsStatusEl.textContent = 'Di luar radius kantor';
-          } else {
-            if (gpsStatusEl) gpsStatusEl.textContent = 'Dalam radius kantor';
-          }
-        },
-        (err) => {
-          lastPos = null;
-          if (err.code === 1) {
-            if (gpsStatusEl) gpsStatusEl.textContent = 'Izin GPS ditolak';
-            showFeedback(
-              'error',
-              'Izin lokasi GPS ditolak. Aktifkan izin lokasi di pengaturan browser Anda lalu klik Muat Ulang GPS.'
-            );
-          } else if (err.code === 2) {
-            if (gpsStatusEl) gpsStatusEl.textContent = 'Sinyal GPS tidak tersedia';
-            showFeedback('warning', 'Sinyal GPS tidak tersedia. Aktifkan layanan lokasi perangkat Anda.');
-          } else {
-            if (gpsStatusEl) gpsStatusEl.textContent = 'Waktu permintaan GPS habis';
-            showFeedback('warning', 'Gagal mengunci sinyal GPS tepat waktu. Coba pindah ke area terbuka.');
-          }
-        },
+        handleGpsSuccess,
+        handleGpsError,
         { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 }
       );
     }
@@ -191,15 +210,45 @@
       }
 
       if (snapSelfieBtn) {
-        snapSelfieBtn.onclick = async () => {
-          let finalPhoto = initialSnapshot;
+        snapSelfieBtn.onclick = () => {
+          let capturedPhoto = initialSnapshot;
           try {
             canvas.width = 320;
             canvas.height = 240;
             ctx.drawImage(video, 0, 0, 320, 240);
-            finalPhoto = canvas.toDataURL('image/jpeg', 0.65);
+            capturedPhoto = canvas.toDataURL('image/jpeg', 0.65);
           } catch (_) {}
-          await sendAttendanceRequest(pendingToken, finalPhoto);
+
+          if (selfiePreviewImg && capturedPhoto) {
+            selfiePreviewImg.src = capturedPhoto;
+            selfiePreviewImg.style.display = 'block';
+            if (video) video.style.display = 'none';
+            if (selfieReticle) selfieReticle.style.display = 'none';
+            if (selfieActionRow) selfieActionRow.style.display = 'none';
+            if (selfieConfirmRow) selfieConfirmRow.style.display = 'flex';
+            showFeedback('info', 'Periksa foto selfie Anda. Tekan Kirim Absensi atau Foto Ulang.');
+
+            if (confirmSelfieBtn) {
+              confirmSelfieBtn.onclick = async () => {
+                if (selfiePreviewImg) selfiePreviewImg.style.display = 'none';
+                if (video) video.style.display = '';
+                if (selfieConfirmRow) selfieConfirmRow.style.display = 'none';
+                await sendAttendanceRequest(pendingToken, capturedPhoto);
+              };
+            }
+            if (retakeSelfieBtn) {
+              retakeSelfieBtn.onclick = () => {
+                if (selfiePreviewImg) selfiePreviewImg.style.display = 'none';
+                if (video) video.style.display = '';
+                if (selfieReticle) selfieReticle.style.display = 'flex';
+                if (selfieConfirmRow) selfieConfirmRow.style.display = 'none';
+                if (selfieActionRow) selfieActionRow.style.display = 'flex';
+                showFeedback('info', 'Posisikan wajah Anda lalu tekan Ambil Foto Selfie.');
+              };
+            }
+          } else {
+            sendAttendanceRequest(pendingToken, capturedPhoto);
+          }
         };
       }
     }
@@ -284,6 +333,14 @@
     }
 
     async function startCamera() {
+      if (window.SmartAttendanceNative && window.SmartAttendanceNative.isNative) {
+        const camOk = await window.SmartAttendanceNative.ensureCameraPermission();
+        if (!camOk) {
+          showFeedback('error', 'Izin kamera ditolak di perangkat Android. Aktifkan izin kamera di Pengaturan Aplikasi.');
+          return;
+        }
+      }
+
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         showFeedback(
           'error',

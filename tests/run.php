@@ -354,15 +354,22 @@ try {
     assertTrue(str_contains($adminSettingsRes->body(), 'id="officeMap"'), 'Halaman settings memuat kontainer peta #officeMap');
     assertTrue(str_contains($adminSettingsRes->body(), 'leaflet.css') && str_contains($adminSettingsRes->body(), 'leaflet.js'), 'Halaman settings memuat aset Leaflet');
 
-    // Uji tampilan employee tidak memuat tombol install aplikasi
+    // Uji tampilan employee tidak memuat tombol install aplikasi & memuat tombol CHECK-IN/CHECK-OUT besar + Capacitor bridge
     Session::set('_auth_user_id', (int) $users->findByUsername('emp.satu')['id']);
     $empDashboardRes = $router->dispatch(new Request('GET', '/app'));
     assertEquals(200, $empDashboardRes->status(), 'GET /app mengembalikan 200 untuk karyawan');
     assertTrue(!str_contains($empDashboardRes->body(), 'id="pwaInstallBtn"'), 'Header employee PWA bebas dari tombol Install Aplikasi');
+    assertTrue(str_contains($empDashboardRes->body(), 'CHECK-IN MASUK') && str_contains($empDashboardRes->body(), 'CHECK-OUT PULANG'), 'Dashboard employee memuat tombol besar CHECK-IN dan CHECK-OUT');
+    assertTrue(str_contains($empDashboardRes->body(), 'capacitor-bridge.js'), 'Layout employee memuat capacitor-bridge.js');
 
-    // Uji Cetak Laporan & kolom foto selfie di laporan admin
+    // Uji halaman scan memuat pratinjau & foto ulang selfie
+    $empScanRes = $router->dispatch(new Request('GET', '/app/scan'));
+    assertEquals(200, $empScanRes->status(), 'GET /app/scan mengembalikan 200 untuk karyawan');
+    assertTrue(str_contains($empScanRes->body(), 'id="selfiePreviewImg"') && str_contains($empScanRes->body(), 'id="retakeSelfieBtn"'), 'Halaman scan memuat pratinjau selfie dan tombol Foto Ulang');
+
+    // Uji Cetak Laporan & kolom foto selfie di laporan admin (bulan data uji 2026-11)
     Session::set('_auth_user_id', (int) $users->findByUsername('admin')['id']);
-    $reportsRes = $router->dispatch(new Request('GET', '/admin/reports'));
+    $reportsRes = $router->dispatch(new Request('GET', '/admin/reports', ['month' => '2026-11']));
     assertEquals(200, $reportsRes->status(), 'GET /admin/reports mengembalikan 200');
     assertTrue(str_contains($reportsRes->body(), 'Cetak Laporan'), 'Halaman laporan memuat tombol Cetak Laporan');
     assertTrue(str_contains($reportsRes->body(), 'Foto Selfie'), 'Halaman laporan memuat kolom Foto Selfie');
