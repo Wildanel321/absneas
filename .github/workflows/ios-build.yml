@@ -28,6 +28,62 @@ jobs:
 
       - name: Install CocoaPods
         run: pod install --project-directory=ios/App
+        
+      - name: Find iPhone Simulator
+        run: |
+          SIMULATOR_UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json,sys
+          data=json.load(sys.stdin)
+          devices=[d for group in data["devices"].values()
+                   for d in group if d["isAvailable"] and
+                   d["name"].startswith("iPhone")]
+          print(devices[0]["udid"] if devices else "")
+          ')
+
+          if [ -z "$SIMULATOR_UDID" ]; then
+            echo "No iPhone Simulator available"
+            exit 1
+          fi
+
+          echo "SIMULATOR_UDID=$SIMULATOR_UDID" >> "$GITHUB_ENV"
+
+      - name: Boot iPhone Simulator
+        run: |
+          xcrun simctl boot "$SIMULATOR_UDID"
+          xcrun simctl bootstatus "$SIMULATOR_UDID" -b
+
+      - name: Build for iOS Simulator
+        run: |
+          xcodebuild \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Install App on Simulator
+        run: |
+          xcrun simctl install "$SIMULATOR_UDID" \
+            "$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator/App.app"
+
+      - name: Launch Smart Attendance
+        run: |
+          xcrun simctl launch "$SIMULATOR_UDID" \
+            absen.kantor.tugaspti
+
+      - name: Capture Simulator Screenshot
+        run: |
+          sleep 15
+          xcrun simctl io "$SIMULATOR_UDID" screenshot \
+            "$RUNNER_TEMP/simulator.png"
+
+      - name: Upload Simulator Screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: iOS-Simulator-Screenshot
+          path: ${{ runner.temp }}/simulator.png
 
       - name: Check Xcode Scheme
         run: |
